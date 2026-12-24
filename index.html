@@ -724,11 +724,6 @@ html[data-hand=left] .co{direction:rtl}html[data-hand=left] .co>*{direction:ltr}
 .pv-main img{width:84%;height:84%;object-fit:contain;transition:opacity .35s ease;filter:drop-shadow(0 20px 30px rgba(0,0,0,.12))}
 .pv-main img.photo{width:100%;height:100%;object-fit:cover;filter:none}
 .pv-main img.fade{opacity:0}
-.pv-3d{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#fbfbfc,#e4e4e8)}
-.pv-3d canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
-.pv-3d>div{position:absolute;inset:0}
-.pv-3d canvas:active{cursor:grabbing}
-.pv-hint{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:.82rem;font-weight:500}
 .pv-soon{position:absolute;left:16px;bottom:16px;font-size:.8rem;font-weight:600;background:#fff;border-radius:99px;padding:6px 12px}
 .pv-thumbs{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .pv-thumbs button{width:72px;height:72px;border-radius:16px;border:2px solid transparent;background:var(--soft);padding:6px;cursor:pointer;display:grid;place-items:center;font:600 .82rem "Poppins",sans-serif;color:#000;transition:border-color .2s}
@@ -764,7 +759,7 @@ html[data-hand=left] .pv-g{direction:rtl}html[data-hand=left] .pv-g>*{direction:
   <div class="pv-top"><button class="lnkbtn" type="button" id="pv-back">← Volver a la tienda</button><button class="co-x" type="button" id="pv-x" aria-label="Cerrar">×</button></div>
   <div class="pv-g">
     <div class="pv-media">
-      <div class="pv-main" id="pv-main"><img id="pv-img" alt=""><div class="pv-3d" id="pv-3d" hidden><p class="pv-hint">Arrastra para girarlo</p></div><span class="pv-soon" id="pv-soon" hidden>Imagen referencial</span></div>
+      <div class="pv-main" id="pv-main"><img id="pv-img" alt=""><span class="pv-soon" id="pv-soon" hidden>Imagen referencial</span></div>
       <div class="pv-thumbs" id="pv-thumbs" aria-label="Imágenes"></div>
     </div>
     <div class="pv-info">
@@ -857,8 +852,8 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=t=>t<.5?4*t*t*t:1-Math.pow(-
 const PROD={
  libro:{n:'Libro acordeón',k:'Libro',ds:'Dos caras, cuatro temas.',p:19990,img:'libro_promo.jpg?v=4',photo:1,
   d:'Un libro acordeón de doble cara para recorrer por un lado y por el otro. Cuatro temas: mitos, adaptaciones, personajes y entorno.',
-  dims:[['Formato','Acordeón de 28 paneles'],['Cada panel','18 × 18 cm'],['Desplegado','2,5 m por cara']],book3d:1},
- tote:{n:'Tote bag',k:'Bolso',ds:'Para llevar el orgullo puesto.',p:9990,img:'tote_promo.jpg?v=3',photo:1,m3d:'tote',
+  dims:[['Formato','Acordeón de 28 paneles'],['Cada panel','18 × 18 cm'],['Desplegado','2,5 m por cara']]},
+ tote:{n:'Tote bag',k:'Bolso',ds:'Para llevar el orgullo puesto.',p:9990,img:'tote_promo.jpg?v=3',photo:1,
   d:'Una bolsa de lona con el isotipo de Zurdos y las formas de colores de la marca, para llevar el orgullo zurdo a todas partes.',
   dims:[['Medidas','38 × 42 cm'],['Asas','65 cm'],['Material','Lona de algodón']],colors:[['Crudo','#efe6d6']]},
  termo:{n:'Termo',k:'Objeto',ds:'Para el día a día.',p:11990,img:'termo_promo.jpg?v=1',photo:1,soon:1,
@@ -869,7 +864,7 @@ const PROD={
   d:'Una taza pensada al revés: el diseño se ve de frente cuando la tomas con la mano izquierda.',dims:[['Capacidad','325 ml'],['Asa','A la izquierda'],['Material','Cerámica']]},
  libreta:{n:'Libreta',k:'Papelería',ds:'Para escribir a tu manera.',p:8000,img:'libreta_promo.jpg?v=1',photo:1,soon:1,
   d:'Una libreta para escribir, dibujar y anotar a tu manera.',dims:[['Formato','A5'],['Hojas','80']]},
- lapiz:{n:'Lápiz gel',k:'Papelería',ds:'De secado rápido.',p:2490,img:'lapiz_promo.jpg?v=3',photo:1,m3d:'pen',
+ lapiz:{n:'Lápiz gel',k:'Papelería',ds:'De secado rápido.',p:2490,img:'lapiz_promo.jpg?v=3',photo:1,
   d:'Tinta gel de secado rápido de 0,5 mm, para escribir con la izquierda sin arrastrar lo que acabas de escribir.',
   dims:[['Punta','0,5 mm'],['Tinta','Gel de secado rápido'],['Largo','14 cm']],colors:[['Rosado','#e8247f']]},
  polera:{n:'Polera',k:'Ropa',ds:'El isotipo en el pecho.',p:11990,img:'polera_promo.jpg?v=3',photo:1,
@@ -1010,118 +1005,14 @@ addEventListener('scroll',upd,{passive:true});upd();})();
  addEventListener('scroll',kick,{passive:true});kick();
 })();
 
-/* lápiz gel en 3D: se arma pieza por pieza a partir de la foto y gira solo; se puede arrastrar */
-window.__makePen=box=>{if(!box||!window.THREE)return null;const cv=box.querySelector('canvas');
- let gl;try{gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return null}
- const ctl={_on:true,set on(v){const w=this._on;this._on=v;if(v&&!w){size();last=0;requestAnimationFrame(frame)}},get on(){return this._on}};
- gl.setPixelRatio(Math.min(devicePixelRatio,2));gl.outputEncoding=THREE.sRGBEncoding;
- const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,1,2000);cam.position.set(0,0,330);
- /* reflejos suaves para el plástico y el metal */
- const envS=new THREE.Scene();envS.background=new THREE.Color(0xf4f2f2);
- [[0,1,0,0xffffff,60],[1,.2,.6,0xffffff,30],[-1,.4,-.2,0xffe3ef,26]].forEach(([x,y,z,c,s])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x*40,y*40,z*40);m.lookAt(0,0,0);envS.add(m)});
- const pm=new THREE.PMREMGenerator(gl);sc.environment=pm.fromScene(envS,.04).texture;
- sc.add(new THREE.HemisphereLight(0xffffff,0xe9e2e4,.75));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(60,120,140);sc.add(dl);
- const pen=new THREE.Group(),spin=new THREE.Group();spin.add(pen);sc.add(spin);
- const lathe=(pts,mat,seg=64)=>{const g=new THREE.LatheGeometry(pts.map(([x,r])=>new THREE.Vector2(r,x)),seg);const m=new THREE.Mesh(g,mat);m.rotation.z=-Math.PI/2;return m};
- const clear=new THREE.MeshPhysicalMaterial({color:0xf3f6fa,transparent:true,opacity:.16,roughness:.04,metalness:0,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.6,side:THREE.DoubleSide,depthWrite:false});
- const pink=new THREE.MeshPhysicalMaterial({color:new THREE.Color(0xe8247f).convertSRGBToLinear(),roughness:.62,clearcoat:.15,envMapIntensity:.25});
- const pinkGloss=new THREE.MeshPhysicalMaterial({color:new THREE.Color(0xec2a86).convertSRGBToLinear(),roughness:.28,clearcoat:.6,envMapIntensity:.35});
- const metal=new THREE.MeshStandardMaterial({color:0xd9d9de,metalness:1,roughness:.22});
- const ink=new THREE.MeshStandardMaterial({color:new THREE.Color(0x2a2a30).convertSRGBToLinear(),roughness:.4,transparent:true,opacity:.85});
- /* franja de formas de colores, como en tu diseño */
- const bc=document.createElement('canvas');bc.width=1024;bc.height=256;const b=bc.getContext('2d');
- b.fillStyle='#f6efe6';b.fillRect(0,0,1024,256);
- const blob=(x,y,r,c1,c2)=>{const g=b.createLinearGradient(x-r,y-r,x+r,y+r);g.addColorStop(0,c1);g.addColorStop(1,c2);b.fillStyle=g;b.beginPath();b.arc(x,y,r,0,7);b.fill()};
- b.save();b.beginPath();b.rect(0,0,1024,256);b.clip();
- blob(60,60,150,'#f43f8f','#e0167a');b.fillStyle='#f6efe6';b.beginPath();b.arc(170,250,90,0,7);b.fill();
- b.fillStyle='#ffc531';b.fillRect(300,0,250,256);blob(520,300,170,'#f43f8f','#d6156f');
- blob(760,120,190,'#1f62c9','#e2378f');blob(980,230,120,'#ffb020','#fb5e14');b.restore();
- const id=b.getImageData(0,0,1024,256),d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*26;d[i]+=n;d[i+1]+=n;d[i+2]+=n}b.putImageData(id,0,0);
- const bt=new THREE.CanvasTexture(bc);bt.encoding=THREE.sRGBEncoding;bt.anisotropy=8;bt.wrapS=THREE.RepeatWrapping;
- /* etiqueta del clip */
- const lc=document.createElement('canvas');lc.width=1024;lc.height=192;const l=lc.getContext('2d');l.fillStyle='#fff';l.fillRect(0,0,1024,192);
- const iso=new Image();iso.src='iso.png';const lt=new THREE.CanvasTexture(lc);lt.encoding=THREE.sRGBEncoding;lt.anisotropy=8;
- const drawLabel=()=>{l.fillStyle='#fff';l.fillRect(0,0,1024,192);if(iso.complete&&iso.naturalWidth)l.drawImage(iso,250,38,116,116);l.fillStyle='#111';l.font='700 118px Poppins, sans-serif';l.textBaseline='middle';l.fillText('zurdos',392,100);lt.needsUpdate=true};
- iso.onload=drawLabel;(document.fonts?document.fonts.ready:Promise.resolve()).then(drawLabel);drawLabel();
- /* piezas: x va de la punta (-75) al botón (+75) */
- pen.add(lathe([[-76,0],[-75.4,.35],[-73,.75],[-71,1.1]],metal));
- pen.add(lathe([[-71,1.1],[-68,1.6],[-62,3.6],[-58,5.2],[-57,5.6]],clear));
- pen.add(lathe([[-57.5,5.4],[-56.5,6.2],[-30,6.4],[-28.8,5.9]],pink));
- for(let k=0;k<9;k++){const r=lathe([[-55+k*3,6.35],[-54.2+k*3,6.55],[-53.4+k*3,6.35]],pink,48);pen.add(r)}
- pen.add(lathe([[-29,5.7],[56,5.6],[58,5.5],[64,4.8],[65,4.6]],clear));
- const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(5,5,44,64,1,true),new THREE.MeshStandardMaterial({map:bt,roughness:.5,envMapIntensity:.25}));sleeve.rotation.z=-Math.PI/2;sleeve.position.x=-2;pen.add(sleeve);
- pen.add(lathe([[-67,0],[-66,1.3],[58,1.3],[59,0]],ink,24));
- pen.add(lathe([[64.6,0],[64.6,3.4],[66,3.5],[73,3.5],[74.6,3],[75.2,1.8],[75.4,0]],pinkGloss));
- /* clip transparente con la etiqueta */
- const clip=new THREE.Mesh(new THREE.BoxGeometry(42,1.6,7.4),clear);clip.position.set(34,7.2,0);pen.add(clip);
- const lab=new THREE.Mesh(new THREE.PlaneGeometry(30,5.6),new THREE.MeshStandardMaterial({map:lt,roughness:.6,envMapIntensity:.3}));lab.rotation.x=-Math.PI/2;lab.position.set(36,8.05,0);pen.add(lab);
- const bridge=new THREE.Mesh(new THREE.BoxGeometry(4,2.2,5.6),clear);bridge.position.set(56,6.4,0);pen.add(bridge);
- /* postura: en diagonal, como en la foto */
- spin.rotation.set(.18,.35,-.48);
- let rot=0,vel=.55,drag=false,px=0,tilt=0,tiltT=0,vis=false,last=0;
- function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;gl.setSize(w,h,false);cam.aspect=w/h;cam.position.z=255*Math.max(1,1.36/(w/h));cam.updateProjectionMatrix()}
- size();addEventListener('resize',size);
- cv.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;cv.setPointerCapture(e.pointerId)});
- cv.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-px;px=e.clientX;rot+=dx*.012;vel=dx*.6}else if(e.pointerType==='mouse'){const r=cv.getBoundingClientRect();tiltT=((e.clientX-r.left)/r.width-.5)*.5}});
- const up=()=>{drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{tiltT=0});
- function frame(t){if(!vis||!ctl.on){last=0;return}const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
-  if(!drag){vel+=(.55-vel)*dt*1.5;rot+=vel*dt}
-  tilt+=(tiltT-tilt)*.08;pen.rotation.x=rot;spin.rotation.y=.35+tilt;spin.position.y=Math.sin(t/900)*3;
-  gl.render(sc,cam);requestAnimationFrame(frame)}
- new IntersectionObserver(es=>{const w=vis;vis=es[0].isIntersecting;if(vis&&!w){size();requestAnimationFrame(frame)}}).observe(box);
- if(reduce){vis=false;gl.render(sc,cam)}
- return ctl};
-
-/* tote bag en 3D para la vista de producto: cuerpo de lona con tu diseño al frente y asas */
-window.__makeTote=box=>{if(!box||!window.THREE)return null;const cv=box.querySelector('canvas');
- let gl;try{gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return null}
- gl.setPixelRatio(Math.min(devicePixelRatio,2));gl.outputEncoding=THREE.sRGBEncoding;
- const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,1,2000);cam.position.set(0,4,150);
- sc.add(new THREE.HemisphereLight(0xffffff,0xd9d2cc,.95));const dl=new THREE.DirectionalLight(0xffffff,.75);dl.position.set(50,80,120);sc.add(dl);
- const L=new THREE.TextureLoader(),front=L.load('tote_tex.jpg');front.encoding=THREE.sRGBEncoding;front.anisotropy=8;
- const lona=new THREE.MeshStandardMaterial({color:new THREE.Color(0xe9dfcb).convertSRGBToLinear(),roughness:.95});
- const fm=new THREE.MeshStandardMaterial({map:front,roughness:.95});
- const bag=new THREE.Group(),spin=new THREE.Group();spin.add(bag);sc.add(spin);
- /* cuerpo: un poco más ancho abajo y con el frente levemente abombado */
- const g=new THREE.BoxGeometry(38,42,7,24,24,2),pos=g.attributes.position;
- for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),k=1+(.5-(y+21)/42)*.04;pos.setX(i,x*k);if(Math.abs(z)>3)pos.setZ(i,z+Math.sign(z)*1.6*Math.cos(x/38*Math.PI)*Math.cos(y/42*Math.PI*.9))}
- g.computeVertexNormals();
- const body=new THREE.Mesh(g,[lona,lona,lona,lona,fm,lona]);bag.add(body);
- /* asas */
- const handle=x=>{const c=new THREE.CatmullRomCurve3([new THREE.Vector3(x-7,21,0),new THREE.Vector3(x-6,34,0),new THREE.Vector3(x,42,0),new THREE.Vector3(x+6,34,0),new THREE.Vector3(x+7,21,0)]);
-  const m=new THREE.Mesh(new THREE.TubeGeometry(c,40,1.1,10,false),lona);m.scale.z=.55;return m};
- const h1=handle(0);h1.position.z=2.2;bag.add(h1);const h2=handle(0);h2.position.z=-2.2;bag.add(h2);
- /* etiqueta magenta al costado */
- const tag=new THREE.Mesh(new THREE.BoxGeometry(.6,5,3),new THREE.MeshStandardMaterial({color:new THREE.Color(0xe8247f).convertSRGBToLinear(),roughness:.7}));tag.position.set(-19.3,8,1);bag.add(tag);
- bag.position.y=-6;
- let rot=-.35,vel=.4,drag=false,px=0,vis=false,last=0;const ctl={_on:true,set on(v){const w=this._on;this._on=v;if(v&&!w){size();last=0;requestAnimationFrame(frame)}},get on(){return this._on}};
- function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;gl.setSize(w,h,false);cam.aspect=w/h;cam.position.z=150*Math.max(1,1/(w/h));cam.updateProjectionMatrix()}
- size();addEventListener('resize',size);
- cv.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;cv.setPointerCapture(e.pointerId)});
- cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-px;px=e.clientX;rot+=dx*.012;vel=dx*.5});
- const up=()=>{drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
- function frame(t){if(!vis||!ctl.on){last=0;return}const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
-  if(!drag){vel+=(.4-vel)*dt*1.5;rot+=vel*dt}spin.rotation.y=rot;spin.rotation.z=Math.sin(t/1400)*.03;spin.position.y=Math.sin(t/1100)*1.2;
-  gl.render(sc,cam);requestAnimationFrame(frame)}
- new IntersectionObserver(es=>{const w=vis;vis=es[0].isIntersecting;if(vis&&!w){size();requestAnimationFrame(frame)}}).observe(box);
- if(reduce){vis=false;gl.render(sc,cam)}
- return ctl};
-
-/* vista de producto: fotos, 3D, colores, tallas y medidas. Se abre con "Ver" y se cierra con Volver */
-(()=>{const pv=$('#pv');if(!pv)return;const P=window.__prod||{};let cur=null,col=null,tal=null,q=1,last=null;const V={};let viewer=null;
- const main=$('#pv-img'),d3=$('#pv-3d'),th=$('#pv-thumbs'),err=$('#pv-err');
+/* vista de producto: fotos, colores, tallas y medidas. Se abre con "Ver" y se cierra con Volver */
+(()=>{const pv=$('#pv');if(!pv)return;const P=window.__prod||{};let cur=null,col=null,tal=null,q=1,last=null;
+ const main=$('#pv-img'),th=$('#pv-thumbs'),err=$('#pv-err');
  const lock=on=>{document.documentElement.style.overflow=on?'hidden':'';if(window.__lenis)on?window.__lenis.stop():window.__lenis.start()};
- function show(src,photo){d3.hidden=true;if(viewer)viewer.on=false;main.hidden=false;if(main.getAttribute('src')===src){main.classList.toggle('photo',!!photo);return}main.classList.add('fade');setTimeout(()=>{main.src=src;main.classList.toggle('photo',!!photo);main.onload=()=>main.classList.remove('fade');setTimeout(()=>main.classList.remove('fade'),300)},160)}
- function show3d(){const m=P[cur].m3d;main.hidden=true;d3.hidden=false;
-  Object.entries(V).forEach(([k,v])=>{v.box.hidden=k!==m;v.ctl&&(v.ctl.on=k===m)});
-  if(!V[m]){const b=document.createElement('div');b.style.cssText='position:absolute;inset:0';const c=document.createElement('canvas');c.setAttribute('role','img');c.setAttribute('aria-label','Modelo 3D de '+P[cur].n);b.append(c);d3.prepend(b);
-   const mk=m==='pen'?window.__makePen:window.__makeTote;V[m]={box:b,ctl:mk?mk(b):null}}
-  viewer=V[m].ctl;if(viewer)viewer.on=true}
+ function show(src,photo){if(main.getAttribute('src')===src){main.classList.toggle('photo',!!photo);return}main.classList.add('fade');setTimeout(()=>{main.src=src;main.classList.toggle('photo',!!photo);main.onload=()=>main.classList.remove('fade');setTimeout(()=>main.classList.remove('fade'),300)},160)}
  function thumbs(){const p=P[cur];th.replaceChildren();const add=(lbl,fn,img,photo)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',lbl);if(img){const i=document.createElement('img');i.src=img;i.alt='';if(photo)i.className='photo';b.append(i)}else b.textContent=lbl;b.onclick=()=>{th.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');fn()};th.append(b);return b};
   if(p.colors&&p.colors.some(c=>c[2]))p.colors.forEach(c=>add('Ver en '+c[0],()=>pick(c[0]),c[2]));
   else add('Foto',()=>show(p.img,p.photo),p.img,p.photo);
-  if(p.m3d)add('3D',show3d);
-  if(p.book3d)add('3D',()=>{close();setTimeout(()=>{const t=$('#libro');if(window.__lenis)window.__lenis.scrollTo(t,{duration:1.6});else t.scrollIntoView()},350)});
   const f=th.querySelector('button');if(f)f.classList.add('on');th.hidden=th.children.length<2}
  function pick(name){const p=P[cur];col=name;const c=(p.colors||[]).find(x=>x[0]===name);$('#pv-cname').textContent=name;
   $$('#pv-colors button').forEach(b=>{const on=b.dataset.c===name;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
@@ -1134,12 +1025,12 @@ window.__makeTote=box=>{if(!box||!window.THREE)return null;const cv=box.querySel
   const sw=$('#pv-sizes-w');sw.hidden=!p.sizes;$('#pv-sizes').innerHTML=(p.sizes||[]).map(s=>`<button type="button" role="radio" aria-checked="false" data-s="${s}">${s}</button>`).join('');
   $$('#pv-sizes button').forEach(b=>b.onclick=()=>{tal=b.dataset.s;err.textContent='';$$('#pv-sizes button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)})});
   $('#pv-dims').innerHTML=(p.dims||[]).map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
-  main.src=p.img;main.classList.toggle('photo',!!p.photo);main.hidden=false;d3.hidden=true;if(viewer)viewer.on=false;
+  main.src=p.img;main.classList.toggle('photo',!!p.photo);
   thumbs();if(p.colors)pick(p.colors[0][0]);else col=null;
   pv.scrollTop=0;pv.classList.add('on');lock(true);
   if(push!==false&&location.hash!=='#p-'+id)history.pushState({pv:id},'','#p-'+id);
   setTimeout(()=>$('#pv-back').focus({preventScroll:true}),60)}
- function close(fromPop){if(!pv.classList.contains('on'))return;pv.classList.remove('on');if(viewer)viewer.on=false;lock(false);
+ function close(fromPop){if(!pv.classList.contains('on'))return;pv.classList.remove('on');lock(false);
   if(!fromPop&&location.hash.startsWith('#p-'))history.back();if(last)last.focus({preventScroll:true})}
  $('#pv-back').onclick=()=>close();$('#pv-x').onclick=()=>close();
  addEventListener('keydown',e=>{if(e.key==='Escape'&&pv.classList.contains('on')&&!$('#cart').classList.contains('on'))close()});
