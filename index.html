@@ -809,12 +809,14 @@ html[data-hand=left] .pv-g{direction:rtl}html[data-hand=left] .pv-g>*{direction:
         <label><span>Nombre</span><input id="c-nom" autocomplete="name" maxlength="60"></label>
         <label><span>Correo electrónico</span><input id="c-mail" type="email" autocomplete="email" inputmode="email" maxlength="120"></label>
       </div>
-      <label class="opt"><input type="radio" name="env" value="0" checked><span><b>Retiro en punto de entrega</b>Te avisamos por correo cuando esté listo.</span><em>Gratis</em></label>
-      <label class="opt"><input type="radio" name="env" value="3990"><span><b>Despacho a domicilio</b>De 3 a 6 días hábiles, a todo Chile.</span><em>$3.990</em></label>
-      <div class="row2" id="c-dir" hidden>
+      <label class="opt"><input type="radio" name="env" value="sucursal" data-costo="0" checked><span><b>Retiro en sucursal</b>En la sucursal de paquetería de tu comuna.</span><em>Gratis</em></label>
+      <label class="opt"><input type="radio" name="env" value="punto" data-costo="0"><span><b>Retiro en punto de entrega</b>En una tienda o comercio asociado cerca de ti.</span><em>Gratis</em></label>
+      <label class="opt"><input type="radio" name="env" value="domicilio" data-costo="3990"><span><b>Despacho a domicilio</b>De 3 a 6 días hábiles, a todo Chile.</span><em>$3.990</em></label>
+      <div class="row2" id="c-dir">
         <label><span>Región</span><select id="c-reg" autocomplete="address-level1"></select></label>
         <label><span>Comuna</span><input id="c-com" autocomplete="address-level2" maxlength="60"></label>
-        <label style="grid-column:1/-1"><span>Dirección</span><input id="c-calle" autocomplete="street-address" maxlength="120"></label>
+        <label style="grid-column:1/-1"><span>Paquetería</span><select id="c-paq"><option value="">Elige tu paquetería de confianza</option><option>Starken</option><option>Blue Express</option><option>Chilexpress</option></select></label>
+        <label id="c-calle-w" style="grid-column:1/-1;display:none"><span>Dirección</span><input id="c-calle" autocomplete="street-address" maxlength="120"></label>
       </div>
       <p class="err" id="c-err1" role="alert"></p>
       <div class="co-acts"><button class="btn" type="button" data-go="2">Ir al pago</button><button class="lnkbtn" type="button" id="co-back">Volver al carrito</button></div>
@@ -822,8 +824,8 @@ html[data-hand=left] .pv-g{direction:rtl}html[data-hand=left] .pv-g>*{direction:
 
     <section class="co-st fm" data-st="2">
       <h2>Último paso,<br><b>sin cobros.</b></h2>
-      <label class="opt"><input type="radio" name="pago" value="Tarjeta de débito o crédito" checked><span><b>Tarjeta de débito o crédito</b>Pagarías en la plataforma segura del medio de pago.</span></label>
-      <label class="opt"><input type="radio" name="pago" value="Transferencia bancaria"><span><b>Transferencia bancaria</b>Te enviaríamos los datos por correo.</span></label>
+      <label class="opt"><input type="radio" name="pago" value="Tarjeta de débito" checked><span><b>Tarjeta de débito</b>Pagarías en la plataforma segura del medio de pago.</span></label>
+      <label class="opt"><input type="radio" name="pago" value="Tarjeta de crédito"><span><b>Tarjeta de crédito</b>Pagarías en la plataforma segura del medio de pago.</span></label>
       <p class="co-note">Esto es una demostración: no pedimos números de tarjeta y no se cobra nada. En la tienda real, Zurdos nunca vería ni guardaría los datos de tu tarjeta.</p>
       <label class="chk"><input id="c-ok" type="checkbox"><span>Acepto las <a href="legal.html#compras" target="_blank" rel="noopener">condiciones de compra</a> y la <a href="legal.html#privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
       <p class="err" id="c-err2" role="alert"></p>
@@ -1186,7 +1188,7 @@ window.__makeTote=box=>{if(!box||!window.THREE)return null;const cv=box.querySel
 /* carrito y compra de demostración: todo ocurre en el navegador, no se guarda ni se envía nada */
 (()=>{const CAT=window.__cat||{},cart=$('#cart'),co=$('#co'),scrim=$('#scrim'),cb=$('#cartb');if(!cart||!co)return;
  const REG=['Arica y Parinacota','Tarapacá','Antofagasta','Atacama','Coquimbo','Valparaíso','Metropolitana de Santiago',"Libertador General Bernardo O'Higgins",'Maule','Ñuble','Biobío','La Araucanía','Los Ríos','Los Lagos','Aysén','Magallanes y de la Antártica Chilena'];
- const clp=n=>'$'+n.toLocaleString('es-CL'),MAX=5,C=new Map();let env=0,step=1,last=null;
+ const clp=n=>'$'+n.toLocaleString('es-CL'),MAX=5,C=new Map();let env=0,modo='sucursal',step=1,last=null;
  const item=k=>{const [id,col,tal]=String(k).split('|'),b=CAT[id];if(!b)return null;const pr=(window.__prod||{})[id]||{},cv=(pr.colors||[]).find(c=>c[0]===col);return {n:b.n+(col||tal?' · '+[pr.colors&&pr.colors.length>1?col:null,tal].filter(Boolean).join(' · '):''),p:b.p,img:(cv&&cv[2])||b.img}};
  const count=()=>[...C.values()].reduce((a,b)=>a+b,0),sub=()=>[...C].reduce((a,[id,q])=>a+item(id).p*q,0);
  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -1220,17 +1222,20 @@ window.__makeTote=box=>{if(!box||!window.THREE)return null;const cv=box.querySel
  const go=n=>{step=n;$$('.co-st').forEach(s=>s.classList.toggle('on',+s.dataset.st===n));$$('.co-steps [data-s]').forEach(s=>s.classList.toggle('on',+s.dataset.s<=n));
   co.querySelector('.co-main').scrollTop=0;co.scrollTop=(matchMedia('(max-width:860px)').matches)?co.querySelector('.co-main').offsetTop:0;const f=co.querySelector('.co-st.on input,.co-st.on button');if(f)f.focus({preventScroll:true})};
  $('#cart-go').addEventListener('click',()=>{if(!count())return;closeCart(true);scrim.classList.remove('on');sum();go(1);co.classList.add('on')});
- const closeCo=()=>{co.classList.remove('on');lock(false);if(step===3){C.clear();render();co.querySelectorAll('input').forEach(i=>{if(i.type==='checkbox')i.checked=false;else if(i.type!=='radio')i.value=''});reg.value='';env=0;co.querySelector('input[name=env]').checked=true;$('#c-dir').hidden=true}};
+ const closeCo=()=>{co.classList.remove('on');lock(false);if(step===3){C.clear();render();co.querySelectorAll('input').forEach(i=>{if(i.type==='checkbox')i.checked=false;else if(i.type!=='radio')i.value=''});reg.value='';$('#c-paq').value='';co.querySelector('input[name=env]').checked=true;co.querySelector('input[name=pago]').checked=true;entrega()}};
  $('#co-x').addEventListener('click',closeCo);$('#d-fin').addEventListener('click',closeCo);
  $('#co-back').addEventListener('click',()=>{co.classList.remove('on');openCart()});
  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(co.classList.contains('on'))closeCo();else if(cart.classList.contains('on'))closeCart()});
- $$('input[name=env]').forEach(r=>r.addEventListener('change',()=>{env=+r.value;$('#c-dir').hidden=!env;sum()}));
+ /* entrega: sucursal, punto o domicilio. La dirección solo se pide a domicilio */
+ function entrega(){const r=co.querySelector('input[name=env]:checked');modo=r.value;env=+r.dataset.costo;$('#c-calle-w').style.display=modo==='domicilio'?'':'none';$('#c-err1').textContent='';sum()}
+ $$('input[name=env]').forEach(r=>r.addEventListener('change',entrega));
  const mail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
  $$('#co [data-go]').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.go;
    if(n===2&&step===1){const e=$('#c-err1');e.textContent='';
      if(!$('#c-nom').value.trim()){e.textContent='Escribe tu nombre para saber a quién entregarlo.';$('#c-nom').focus();return}
      if(!mail($('#c-mail').value.trim())){e.textContent='Revisa tu correo: parece que le falta algo.';$('#c-mail').focus();return}
-     if(env&&(!reg.value||!$('#c-com').value.trim()||!$('#c-calle').value.trim())){e.textContent='Completa región, comuna y dirección para el despacho.';return}}
+     const falta=[[reg,'Elige tu región.'],[$('#c-com'),'Escribe tu comuna.'],[$('#c-paq'),'Elige la paquetería que prefieras.']];if(modo==='domicilio')falta.push([$('#c-calle'),'Escribe la dirección para el despacho.']);
+     for(const [i,t] of falta)if(!i.value.trim()){e.textContent=t;i.focus();return}}
    go(n)}));
  $('#c-pay').addEventListener('click',()=>{const e=$('#c-err2'),b=$('#c-pay');e.textContent='';
    if(!$('#c-ok').checked){e.textContent='Para continuar, acepta las condiciones de compra.';$('#c-ok').focus();return}
@@ -1238,7 +1243,7 @@ window.__makeTote=box=>{if(!box||!window.THREE)return null;const cv=box.querySel
    setTimeout(()=>{b.disabled=false;b.replaceChildren(...old);const n=count();
      $('#d-num').textContent='Pedido ZUR-'+Math.floor(1000+Math.random()*9000)+' · '+n+(n>1?' productos':' producto')+' · '+clp(sub()+env)+' con IVA';
      const nom=$('#c-nom').value.trim().split(' ')[0],pago=co.querySelector('input[name=pago]:checked').value;
-     $('#d-txt').textContent=(nom?nom+', ':'')+(env?'lo despacharíamos a '+$('#c-com').value.trim()+' en 3 a 6 días hábiles':'te avisaríamos cuando esté listo para retirar')+'. Pago con '+pago.toLowerCase()+'. En la tienda real, la confirmación llegaría a tu correo.';
+     $('#d-txt').textContent=(nom?nom+', ':'')+(modo==='domicilio'?'lo despacharíamos a tu domicilio en ':'te avisaríamos cuando esté listo para retirar en '+(modo==='sucursal'?'la sucursal':'el punto de entrega')+' de ')+$('#c-com').value.trim()+' con '+$('#c-paq').value+(modo==='domicilio'?', en 3 a 6 días hábiles':'')+'. Pago con '+pago.toLowerCase()+'. En la tienda real, la confirmación llegaría a tu correo.';
      go(3);confeti()},1400)});
  function confeti(){if(reduce)return;const K=['#F877B0','#FFC531','#3C8DFF','#2DB46B','#FF7A1A','#B8186F'],r=$('#d-num').getBoundingClientRect();
    for(let i=0;i<46;i++){const d=el('i','co-conf');d.style.background=K[i%K.length];d.style.borderRadius=i%3?'50%':i%2?'0':'50% 50% 0 0';d.style.left=(r.left+60)+'px';d.style.top=r.top+'px';document.body.append(d);
