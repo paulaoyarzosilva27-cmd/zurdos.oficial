@@ -722,7 +722,7 @@ html[data-hand=left] .co{direction:rtl}html[data-hand=left] .co>*{direction:ltr}
 .pv-media{position:sticky;top:80px;align-self:start}
 .pv-main{position:relative;aspect-ratio:1;border-radius:28px;background:var(--soft);overflow:hidden;display:grid;place-items:center}
 .pv-main img{width:84%;height:84%;object-fit:contain;transition:opacity .35s ease;filter:drop-shadow(0 20px 30px rgba(0,0,0,.12))}
-.pv-main img.photo{width:100%;height:100%;object-fit:cover;filter:none}
+.pv-main img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:none}
 .pv-main img.fade{opacity:0}
 .pv-soon{position:absolute;left:16px;bottom:16px;font-size:.8rem;font-weight:600;background:#fff;border-radius:99px;padding:6px 12px}
 .pv-thumbs{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
@@ -767,7 +767,7 @@ html[data-hand=left] .pv-g{direction:rtl}html[data-hand=left] .pv-g>*{direction:
       <h2 id="pv-n"></h2>
       <p class="pv-price" id="pv-p"></p>
       <p class="d" id="pv-d"></p>
-      <div class="pv-opt" id="pv-colors-w"><span class="lbl">Color: <b id="pv-cname"></b></span><div class="pvsw" id="pv-colors" role="radiogroup" aria-label="Color"></div></div>
+      <div class="pv-opt" id="pv-colors-w"><span class="lbl"><span id="pv-optl">Color</span>: <b id="pv-cname"></b></span><div class="pvsw" id="pv-colors" role="radiogroup" aria-label="Color"></div></div>
       <div class="pv-opt" id="pv-sizes-w"><span class="lbl">Talla</span><div class="sz" id="pv-sizes" role="radiogroup" aria-label="Talla"></div></div>
       <div class="pv-opt"><span class="lbl">Cantidad</span><div class="qty" role="group" aria-label="Cantidad"><button type="button" id="pv-m" aria-label="Quitar uno">−</button><output id="pv-q">1</output><button type="button" id="pv-pl" aria-label="Agregar uno">+</button></div></div>
       <div class="pv-acts"><button class="btn" type="button" id="pv-add">Agregar al carrito</button></div>
@@ -853,33 +853,36 @@ const PROD={
  libro:{n:'Libro acordeón',k:'Libro',ds:'Dos caras, cuatro temas.',p:19990,img:'libro_promo.jpg?v=4',photo:1,
   d:'Un libro acordeón de doble cara para recorrer por un lado y por el otro. Cuatro temas: mitos, adaptaciones, personajes y entorno.',
   dims:[['Formato','Acordeón de 28 paneles'],['Cada panel','18 × 18 cm'],['Desplegado','2,5 m por cara']]},
- tote:{n:'Tote bag',k:'Bolso',ds:'Para llevar el orgullo puesto.',p:9990,img:'tote_promo.jpg?v=3',photo:1,
+ tote:{n:'Tote bag',k:'Bolso',ds:'Para llevar el orgullo puesto.',p:9990,img:'tote_promo.jpg?v=3',photo:1,fotos:[['Tote bag de cerca','tote_detalle.jpg?v=1']],
   d:'Una bolsa de lona con el isotipo de Zurdos y las formas de colores de la marca, para llevar el orgullo zurdo a todas partes.',
   dims:[['Medidas','38 × 42 cm'],['Asas','65 cm'],['Material','Lona de algodón']],colors:[['Crudo','#efe6d6']]},
- termo:{n:'Termo',k:'Objeto',ds:'Para el día a día.',p:11990,img:'termo_promo.jpg?v=1',photo:1,soon:1,
-  d:'Un termo con la identidad de Zurdos para acompañarte todo el día.',dims:[['Capacidad','500 ml'],['Material','Acero inoxidable']]},
- stickers:{n:'Stickers',k:'Papelería',ds:'Pack de 3.',p:2990,img:'stickers_promo.jpg?v=1',photo:1,soon:1,
-  d:'Tres stickers con los personajes de Zurdos para tu cuaderno, notebook o botella.',dims:[['Contenido','Pack de 3'],['Tamaño','7 cm aprox. cada uno']]},
- taza:{n:'Taza',k:'Objeto',ds:'Con el asa a la izquierda.',p:7990,img:'taza_promo.jpg?v=1',photo:1,soon:1,
-  d:'Una taza pensada al revés: el diseño se ve de frente cuando la tomas con la mano izquierda.',dims:[['Capacidad','325 ml'],['Asa','A la izquierda'],['Material','Cerámica']]},
- libreta:{n:'Libreta',k:'Papelería',ds:'Para escribir a tu manera.',p:8000,img:'libreta_promo.jpg?v=1',photo:1,soon:1,
-  d:'Una libreta para escribir, dibujar y anotar a tu manera.',dims:[['Formato','A5'],['Hojas','80']]},
- lapiz:{n:'Lápiz gel',k:'Papelería',ds:'De secado rápido.',p:2490,img:'lapiz_promo.jpg?v=3',photo:1,
+ termo:{n:'Termo',k:'Objeto',ds:'En cinco colores.',p:11990,img:'termo_grupo.jpg?v=2',photo:1,fotos:[['Los cinco colores','termo_grupo.jpg?v=2']],soon:1,
+  d:'Un termo con la identidad de Zurdos para acompañarte todo el día. Elige el color que más va contigo.',dims:[['Capacidad','500 ml'],['Material','Acero inoxidable'],['Logo','Por los dos lados']],
+  colors:[['Blanco','#f7f6f3','termo_blanco.jpg?v=2'],['Rosado','#f58dbb','termo_rosado.jpg?v=2'],['Azul','#0b5fb3','termo_azul.jpg?v=2'],['Amarillo','#f8c843','termo_amarillo.jpg?v=2'],['Verde','#1b8752','termo_verde.jpg?v=2']]},
+ stickers:{n:'Stickers',k:'Papelería',ds:'Pack de 3.',p:2990,img:'stickers_promo.jpg?v=1',photo:1,fotos:[['Los tres stickers','stickers_detalle.jpg?v=1']],soon:1,
+  d:'Tres stickers con las figuras de Zurdos para tu cuaderno, notebook o botella.',dims:[['Contenido','Pack de 3'],['Tamaño','7 cm aprox. cada uno']]},
+ taza:{n:'Taza',k:'Objeto',ds:'Con diseño por los dos lados.',p:7990,img:'taza_izq.jpg?v=2',photo:1,fotos:[['Con el asa a la derecha','taza_der.jpg?v=2'],['Los dos lados','taza_duo.jpg?v=2']],soon:1,
+  d:'Una taza con diseño en todo el contorno. La tomes con la izquierda o con la derecha, siempre se ve.',dims:[['Capacidad','325 ml'],['Diseño','En todo el contorno'],['Material','Cerámica']]},
+ libreta:{n:'Libreta',k:'Papelería',ds:'Tapa blanca, logo a tu color.',p:8000,img:'libreta_magenta.jpg?v=2',photo:1,fotos:[['Varias libretas juntas','libreta_grupo.jpg?v=2']],soon:1,optl:'Color del logo',
+  d:'Una libreta de tapa blanca para escribir, dibujar y anotar a tu manera. Elige el color del logo y del elástico.',dims:[['Formato','A5'],['Hojas','80'],['Tapa','Blanca, con elástico']],
+  colors:[['Magenta','#be1878','libreta_magenta.jpg?v=2'],['Azul','#005fb6','libreta_azul.jpg?v=2'],['Naranjo','#fb5e14','libreta_naranjo.jpg?v=2'],['Verde','#14834c','libreta_verde.jpg?v=2'],['Negro','#1d1d1f','libreta_negro.jpg?v=2']]},
+ lapiz:{n:'Lápiz gel',k:'Papelería',ds:'De secado rápido.',p:2490,img:'lapiz_promo.jpg?v=3',photo:1,fotos:[['Lápiz solo, sin la caja','lapiz_solo.jpg?v=1']],
   d:'Tinta gel de secado rápido de 0,5 mm, para escribir con la izquierda sin arrastrar lo que acabas de escribir.',
   dims:[['Punta','0,5 mm'],['Tinta','Gel de secado rápido'],['Largo','14 cm']],colors:[['Rosado','#e8247f']]},
  polera:{n:'Polera',k:'Ropa',ds:'El isotipo en el pecho.',p:11990,img:'polera_promo.jpg?v=3',photo:1,
   d:'Polera con el isotipo de Zurdos en el pecho, para lucir la otra mano todos los días.',
   dims:[['Tallas','S, M, L y XL'],['Material','Algodón'],['Estampado','Isotipo en el pecho']],
   colors:[['Blanco','#ffffff','polera_blanco.jpg'],['Rosado','#f6b3d0','polera_rosado.jpg'],['Celeste','#a8cff5','polera_celeste.jpg'],['Amarillo','#fbe08a','polera_amarillo.jpg'],['Verde','#a9dcb9','polera_verde.jpg']],sizes:['S','M','L','XL']},
- poster:{n:'Póster',k:'Decoración',ds:'Para tu pared.',p:4990,img:'poster_promo.jpg?v=1',photo:1,soon:1,
-  d:'Un póster con los personajes de Zurdos para llenar de orgullo tu pared.',dims:[['Tamaño','A3, 29,7 × 42 cm']]}};
+ poster:{n:'Póster',k:'Decoración',ds:'Tres diseños para tu pared.',p:4990,img:'poster_grilla.jpg?v=2',photo:1,fotos:[['Los tres diseños','poster_grupo.jpg?v=2']],soon:1,optl:'Diseño',
+  d:'Tres pósters geométricos hechos con las formas de Zurdos. Elige tu favorito para llenar de orgullo tu pared.',dims:[['Tamaño','A3, 29,7 × 42 cm'],['Se vende','Por unidad']],
+  colors:[['Formas','#f877b0','poster_grilla.jpg?v=2'],['Es nuestro momento','#facc49','poster_momento.jpg?v=2'],['Tu lado zurdo','#005fb6','poster_lado.jpg?v=2']]}};
 window.__prod=PROD;
 const ORDER=['libro','tote','termo','stickers','taza','libreta','lapiz','polera','poster'];
 const clpP=n=>'$'+n.toLocaleString('es-CL');
 window.__cat={};ORDER.forEach(id=>{const p=PROD[id];window.__cat[id]={n:p.n,p:p.p,img:p.img}});
 const PCOL=['rosado','azul','naranjo','amarillo','verde','celeste','rosado','azul','naranjo'];
 /* lista de nueve piezas: cada una con Ver y Agregar */
-$('#grid').innerHTML=ORDER.map((id,i)=>{const p=PROD[id];return `<div class="it rv" style="--c:var(--${PCOL[i]});transition-delay:${(i%3)*60}ms"><span class="n">${String(i+1).padStart(2,'0')}</span><img class="th${p.photo?' photo':''}" src="${p.img}" alt="" loading="lazy"><b>${p.n}</b><span class="ds">${p.ds}</span><span class="pr"><span class="pv-p">${clpP(p.p)}</span><button class="btn soft sm" type="button" data-ver="${id}">Ver</button>${p.sizes?`<button class="btn sm add" type="button" data-ver="${id}">Agregar</button>`:`<button class="btn sm add" type="button" data-add="${id}">Agregar</button>`}</span></div>`}).join('');
+$('#grid').innerHTML=ORDER.map((id,i)=>{const p=PROD[id];return `<div class="it rv" style="--c:var(--${PCOL[i]});transition-delay:${(i%3)*60}ms"><span class="n">${String(i+1).padStart(2,'0')}</span><img class="th${p.photo?' photo':''}" src="${p.img}" alt="" loading="lazy"><b>${p.n}</b><span class="ds">${p.ds}</span><span class="pr"><span class="pv-p">${clpP(p.p)}</span><button class="btn soft sm" type="button" data-ver="${id}">Ver</button>${p.sizes||(p.colors||[]).length>1?`<button class="btn sm add" type="button" data-ver="${id}">Agregar</button>`:`<button class="btn sm add" type="button" data-add="${id}">Agregar</button>`}</span></div>`}).join('');
 
 /* cinco palabras */
 const palabras=[['Adaptación','Cada zurdo encuentra su propia forma de resolver un mundo pensado para diestros.','ch_asterisco'],
@@ -1013,6 +1016,7 @@ addEventListener('scroll',upd,{passive:true});upd();})();
  function thumbs(){const p=P[cur];th.replaceChildren();const add=(lbl,fn,img,photo)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',lbl);if(img){const i=document.createElement('img');i.src=img;i.alt='';if(photo)i.className='photo';b.append(i)}else b.textContent=lbl;b.onclick=()=>{th.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');fn()};th.append(b);return b};
   if(p.colors&&p.colors.some(c=>c[2]))p.colors.forEach(c=>add('Ver en '+c[0],()=>pick(c[0]),c[2]));
   else add('Foto',()=>show(p.img,p.photo),p.img,p.photo);
+  (p.fotos||[]).forEach(([t,f])=>add(t,()=>show(f,1),f,1));
   const f=th.querySelector('button');if(f)f.classList.add('on');th.hidden=th.children.length<2}
  function pick(name){const p=P[cur];col=name;const c=(p.colors||[]).find(x=>x[0]===name);$('#pv-cname').textContent=name;
   $$('#pv-colors button').forEach(b=>{const on=b.dataset.c===name;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
@@ -1020,7 +1024,7 @@ addEventListener('scroll',upd,{passive:true});upd();})();
  function open(id,push){const p=P[id];if(!p)return;cur=id;q=1;tal=null;err.textContent='';last=document.activeElement;
   $('#pv-k').textContent=p.k;$('#pv-n').textContent=p.n;$('#pv-p').innerHTML=`${clpP(p.p)} <small>con IVA</small>`;$('#pv-d').textContent=p.d;$('#pv-q').textContent=1;
   $('#pv-soon').hidden=!p.soon;
-  const cw=$('#pv-colors-w');cw.hidden=!p.colors;$('#pv-colors').innerHTML=(p.colors||[]).map(c=>`<button type="button" role="radio" data-c="${c[0]}" aria-label="${c[0]}" style="--c:${c[1]}"></button>`).join('');
+  const cw=$('#pv-colors-w');cw.hidden=!p.colors;$('#pv-optl').textContent=p.optl||'Color';$('#pv-colors').setAttribute('aria-label',p.optl||'Color');$('#pv-colors').innerHTML=(p.colors||[]).map(c=>`<button type="button" role="radio" data-c="${c[0]}" aria-label="${c[0]}" style="--c:${c[1]}"></button>`).join('');
   $$('#pv-colors button').forEach(b=>b.onclick=()=>pick(b.dataset.c));
   const sw=$('#pv-sizes-w');sw.hidden=!p.sizes;$('#pv-sizes').innerHTML=(p.sizes||[]).map(s=>`<button type="button" role="radio" aria-checked="false" data-s="${s}">${s}</button>`).join('');
   $$('#pv-sizes button').forEach(b=>b.onclick=()=>{tal=b.dataset.s;err.textContent='';$$('#pv-sizes button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)})});
