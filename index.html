@@ -1020,7 +1020,7 @@ addEventListener('scroll',upd,{passive:true});upd();})();
   const f=th.querySelector('button');if(f)f.classList.add('on');th.hidden=th.children.length<2}
  function pick(name){const p=P[cur];col=name;const c=(p.colors||[]).find(x=>x[0]===name);$('#pv-cname').textContent=name;
   $$('#pv-colors button').forEach(b=>{const on=b.dataset.c===name;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
-  if(c&&c[2]){show(c[2],1);th.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',p.colors[i]&&p.colors[i][0]===name))}}
+  if(c&&c[2]){show(c[2],1);th.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',!!(p.colors[i]&&p.colors[i][0]===name)))}}
  function open(id,push){const p=P[id];if(!p)return;cur=id;q=1;tal=null;err.textContent='';last=document.activeElement;
   $('#pv-k').textContent=p.k;$('#pv-n').textContent=p.n;$('#pv-p').innerHTML=`${clpP(p.p)} <small>con IVA</small>`;$('#pv-d').textContent=p.d;$('#pv-q').textContent=1;
   $('#pv-soon').hidden=!p.soon;
